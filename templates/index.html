@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>QRコード生成ツール</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+<h2>QRコード生成ツール</h2>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form method="POST">
+<label>テキスト（必須・最大500文字）</label>
+<input type="text" name="text" value="{{ request.form.text or '' }}" required>
+
+<label>サイズ（px, 最大1024）</label>
+<input type="number" name="size" value="{{ request.form.size or 300 }}">
+
+<label>余白（border）</label>
+<input type="number" name="border" value="{{ request.form.border or 4 }}">
+
+<label>誤り訂正レベル</label>
+<select name="error_correction">
+<option value="L">L（低）</option>
+<option value="M" {% if request.form.error_correction != 'L' and request.form.error_correction != 'Q' and request.form.error_correction != 'H' %}selected{% endif %}>M（中）</option>
+<option value="Q" {% if request.form.error_correction == 'Q' %}selected{% endif %}>Q</option>
+<option value="H" {% if request.form.error_correction == 'H' %}selected{% endif %}>H（高）</option>
+</select>
+
+<button type="submit">生成</button>
+</form>
+
+{% if img_data %}
+<h3>プレビュー</h3>
+<img src="data:image/png;base64,{{ img_data }}">
+<br>
+<a href="data:image/png;base64,{{ img_data }}" download="qrcode.png">ダウンロード</a>
+{% endif %}
+
+</div>
+</body>
+</html>
